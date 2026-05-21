@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TomatoDoc — Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <span class="logo-icon">🍅</span>
+                <span class="logo-text">TomatoDoc</span>
+            </a>
+            <div class="nav-links">
+                <a href="#" class="nav-link active">
+                    <span class="nav-icon">🏠</span> Home
+                </a>
+                <a href="#" class="nav-link">
+                    <span class="nav-icon">📋</span> History
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">AI-Powered Diagnosis</div>
+            <h1>Detect Tomato Leaf Diseases<br><span class="gradient-text">Instantly with AI</span></h1>
+            <p class="hero-subtitle">Upload a tomato leaf image and get accurate disease detection with treatment recommendations in seconds.</p>
+        </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="upload-section">
+        <div class="container">
+            <div class="upload-card">
+                <form id="uploadForm">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-content" id="dropContent">
+                            <div class="drop-icon">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <h3>Drag & Drop Your Image</h3>
+                            <p>or choose an option below</p>
+                            <div class="upload-actions">
+                                <label class="btn btn-primary" for="fileInput">
+                                    <span>📁</span> Choose File
+                                </label>
+                                <button type="button" class="btn btn-secondary" id="cameraBtn">
+                                    <span>📷</span> Camera
+                                </button>
+                            </div>
+                            <p class="file-hint">Supports: JPG, PNG — Max 10MB</p>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/jpg" hidden>
+                    <button type="button" class="btn btn-scan" id="scanBtn" disabled>
+                        <span class="scan-icon">🔬</span>
+                        <span class="scan-text">Scan Leaf</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Features -->
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>High Accuracy</h3>
+                    <p>~98% accurate disease detection powered by deep learning</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Instant Results</h3>
+                    <p>Get diagnosis and treatment recommendations in seconds</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌿</div>
+                    <h3>10 Conditions</h3>
+                    <p>Detects 9 diseases plus healthy leaf identification</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💊</div>
+                    <h3>Treatment Plans</h3>
+                    <p>Chemical, organic, and preventive treatment guidance</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== RESULT SECTION (Demo) ========== -->
+    <section class="result-section" style="border-top: 2px solid rgba(239,68,68,0.2); margin-top: 40px;">
+        <div class="container">
+            <div class="result-header">
+                <h1>🔬 Diagnosis Result</h1>
+                <a href="#" class="btn btn-ghost">← Scan Another</a>
+            </div>
+            <div class="result-grid">
+                <div class="result-card diagnosis-card">
+                    <div class="result-image-wrapper">
+                        <div style="width:100%;height:280px;background:linear-gradient(135deg,#1a3a1a,#2d5a2d);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#4ade80;font-size:4rem;">🍃</div>
+                    </div>
+                    <div class="diagnosis-info">
+                        <div class="diagnosis-badge diseased">
+                            <span class="badge-icon">⚠️</span>
+                            <span>Disease Detected</span>
+                        </div>
+                        <h2 class="disease-name">Early Blight</h2>
+                        <div class="confidence-meter">
+                            <div class="confidence-label">
+                                <span>Confidence</span>
+                                <span class="confidence-value">96.8%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill high" style="width: 96.8%"></div>
+                            </div>
+                        </div>
+                        <p class="disease-description">Early blight is caused by Alternaria solani. It creates dark concentric rings (target-like spots) on lower leaves first.</p>
+                    </div>
+                </div>
+
+                <div class="treatment-panel">
+                    <div class="treatment-card">
+                        <div class="treatment-header">
+                            <span class="treatment-icon">💊</span>
+                            <h3>Chemical Treatment</h3>
+                        </div>
+                        <div class="treatment-body">
+                            <div class="treatment-item">
+                                <strong>Product:</strong>
+                                <p>Chlorothalonil or Mancozeb fungicide</p>
+                            </div>
+                            <div class="treatment-item">
+                                <strong>Dosage:</strong>
+                                <p>Chlorothalonil: 2 g/L every 7-14 days. Mancozeb: 2.5 g/L every 7-10 days.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="treatment-card">
+                        <div class="treatment-header">
+                            <span class="treatment-icon">🌿</span>
+                            <h3>Organic Methods</h3>
+                        </div>
+                        <div class="treatment-body">
+                            <ul class="treatment-list">
+                                <li>Apply copper fungicide spray (3 g/L) preventively every 7 days.</li>
+                                <li>Use Trichoderma-based biocontrol agents as soil drench.</li>
+                                <li>Spray diluted milk solution (40% milk, 60% water) weekly.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="treatment-card">
+                        <div class="treatment-header">
+                            <span class="treatment-icon">🛡️</span>
+                            <h3>Prevention Tips</h3>
+                        </div>
+                        <div class="treatment-body">
+                            <ul class="treatment-list">
+                                <li>Remove lower leaves that touch the soil.</li>
+                                <li>Water plants at the base, not from above.</li>
+                                <li>Ensure good air circulation by proper spacing and pruning.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== HISTORY SECTION (Demo) ========== -->
+    <section class="history-section" style="border-top: 2px solid rgba(239,68,68,0.2); margin-top: 40px;">
+        <div class="container">
+            <div class="history-header">
+                <h1>📋 Scan History</h1>
+                <a href="#" class="btn btn-primary">+ New Scan</a>
+            </div>
+            <div class="search-bar">
+                <form class="search-form" onsubmit="return false;">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" placeholder="Search by disease name or treatment..." autocomplete="off">
+                    </div>
+                    <button type="submit" class="btn btn-secondary">Search</button>
+                </form>
+            </div>
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Image</th><th>Disease</th><th>Confidence</th><th>Treatment</th><th>Date & Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="history-row">
+                            <td class="row-id">1</td>
+                            <td class="row-image"><div style="width:48px;height:48px;background:#1a3a1a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem">🍃</div></td>
+                            <td class="row-disease"><span class="disease-tag diseased">⚠️ Early Blight</span></td>
+                            <td class="row-confidence"><div class="mini-confidence"><span>96.8%</span><div class="mini-bar"><div class="mini-fill high" style="width:96.8%"></div></div></div></td>
+                            <td class="row-treatment">Chlorothalonil</td>
+                            <td class="row-date">2026-03-20 18:30:00</td>
+                        </tr>
+                        <tr class="history-row">
+                            <td class="row-id">2</td>
+                            <td class="row-image"><div style="width:48px;height:48px;background:#1a3a1a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem">🍃</div></td>
+                            <td class="row-disease"><span class="disease-tag healthy">✅ Healthy</span></td>
+                            <td class="row-confidence"><div class="mini-confidence"><span>99.2%</span><div class="mini-bar"><div class="mini-fill high" style="width:99.2%"></div></div></div></td>
+                            <td class="row-treatment">No treatment needed</td>
+                            <td class="row-date">2026-03-20 18:25:00</td>
+                        </tr>
+                        <tr class="history-row">
+                            <td class="row-id">3</td>
+                            <td class="row-image"><div style="width:48px;height:48px;background:#1a3a1a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem">🍃</div></td>
+                            <td class="row-disease"><span class="disease-tag diseased">⚠️ Late Blight</span></td>
+                            <td class="row-confidence"><div class="mini-confidence"><span>94.1%</span><div class="mini-bar"><div class="mini-fill high" style="width:94.1%"></div></div></div></td>
+                            <td class="row-treatment">Metalaxyl + Mancozeb</td>
+                            <td class="row-date">2026-03-20 18:20:00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="history-footer"><p>Showing 3 records</p></div>
+        </div>
+    </section>
+
+    <!-- Chatbot -->
+    <div class="chatbot-toggle" id="chatbotToggle" title="Chat with TomatoDoc">
+        <span class="chatbot-icon">💬</span>
+    </div>
+    <div class="chatbot-window" id="chatbotWindow" style="display: none;">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <span class="chatbot-avatar">🍅</span>
+                <div>
+                    <h4>TomatoDoc Assistant</h4>
+                    <span class="chatbot-status">Online</span>
+                </div>
+            </div>
+            <button class="chatbot-close" id="chatbotClose">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-msg bot-msg">
+                <div class="msg-avatar">🍅</div>
+                <div class="msg-bubble">Hello! I'm TomatoDoc 🌱 Ask me about tomato diseases, treatments, or how to use this app!</div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatInput" placeholder="Ask about tomato diseases..." autocomplete="off">
+            <button id="chatSendBtn" class="chat-send-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Chatbot toggle
+        document.getElementById('chatbotToggle').addEventListener('click', () => {
+            const w = document.getElementById('chatbotWindow');
+            w.style.display = w.style.display === 'none' ? 'flex' : 'none';
+        });
+        document.getElementById('chatbotClose').addEventListener('click', () => {
+            document.getElementById('chatbotWindow').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

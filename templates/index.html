@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TomatoDoc — AI-powered tomato leaf disease detection. Upload a leaf image to instantly diagnose diseases and get treatment recommendations.">
+    <title>TomatoDoc — Tomato Disease Detection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-icon">🍅</span>
+                <span class="logo-text">TomatoDoc<span class="logo-subtext">DIAGNOSTIC</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link active" data-translate="nav-diagnosis">
+                    <span class="nav-icon">🩺</span> Diagnosis Hub
+                </a>
+                <a href="/history" class="nav-link" data-translate="nav-registry">
+                    <span class="nav-icon">📁</span> Scan Registry
+                </a>
+                <a href="#" class="nav-link" id="navChatbotTrigger" data-translate="nav-assistant">
+                    <span class="nav-icon">💬</span> AI Assistant
+                </a>
+            </div>
+            
+            <!-- Model Dropdown matching Llama 3 picker -->
+            <div class="model-picker-container">
+                <span class="model-picker-label">🤖 Ollama Agent:</span>
+                <select class="model-select" id="modelSelect">
+                    <option value="qwen">qwen (Active)</option>
+                    <option value="gemma4" disabled>gemma4 (Inactive)</option>
+                </select>
+            </div>
+
+            <!-- Language Selector Button -->
+            <div class="language-picker-container" style="margin-left: 12px; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); padding: 6px 12px; border-radius: 50px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="globe-icon" style="color: var(--text-muted); display: block;">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <select class="language-select" id="languageSelect" onchange="changeGlobalLanguage(this.value)" style="background: transparent; border: none; color: var(--text-primary); font-size: 0.8rem; font-weight: 700; cursor: pointer; outline: none; padding-right: 4px;">
+                    <option value="en" style="background: #080f25; color: var(--text-primary);">EN</option>
+                    <option value="kn" style="background: #080f25; color: var(--text-primary);">KN</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container matching Thyroid Hub -->
+    <main class="hub-main-container">
+        <div class="hub-header-section">
+            <h1 class="hub-title" data-translate="hub-title">Tomato Leaf Diagnostic Hub</h1>
+            <p class="hub-subtitle" data-translate="hub-subtitle">Analyze tomato leaf images and generate real-time local disease classification assessments.</p>
+        </div>
+
+        <div class="hub-grid-layout">
+            <!-- Left Column: Upload Card -->
+            <div class="hub-upload-card">
+                <form id="uploadForm" action="/predict" method="POST" enctype="multipart/form-data">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-content" id="dropContent">
+                            <div class="drop-icon-container">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                            </div>
+                            <h3 data-translate="upload-title">Drag & Drop Tomato Leaf Scan</h3>
+                            <p class="formats-text" data-translate="upload-formats">PNG, JPG, JPEG formats accepted (Max size 10MB)</p>
+                            
+                            <div class="upload-buttons-row">
+                                <label class="btn-select-file" for="fileInput" data-translate="upload-select">
+                                    Select Leaf from disk
+                                </label>
+                                <button type="button" class="btn-camera-trigger" id="cameraBtn" data-translate="upload-camera">
+                                    📷 Use Camera
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Image Preview -->
+                        <div class="preview-container" id="previewContainer" style="display: none;">
+                            <img id="imagePreview" src="" alt="Preview">
+                            <button type="button" class="btn-remove" id="removeBtn" title="Remove image">✕</button>
+                        </div>
+                    </div>
+
+                    <input type="file" id="fileInput" name="file" accept="image/jpeg,image/png,image/jpg" hidden>
+
+                    <!-- Camera modal -->
+                    <div class="camera-modal" id="cameraModal" style="display: none;">
+                        <div class="camera-content">
+                            <video id="cameraFeed" autoplay playsinline></video>
+                            <div class="camera-actions">
+                                <button type="button" class="btn btn-primary" id="captureBtn">📸 Capture</button>
+                                <button type="button" class="btn btn-ghost" id="closeCameraBtn" data-translate="camera-back-btn">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="captureCanvas" style="display: none;"></canvas>
+
+                    <!-- Scan Button -->
+                    <button type="submit" class="btn btn-scan" id="scanBtn" disabled>
+                        <span class="scan-icon">🔬</span>
+                        <span class="scan-text" data-translate="upload-scan-btn">Scan Leaf</span>
+                        <span class="scan-loading" style="display: none;">
+                            <span class="spinner"></span> Running Deep CNN Classification...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Quick Reference Card -->
+            <div class="hub-reference-card">
+                <h3 class="reference-title" data-translate="ref-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ref-icon">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    Tomato Pathogens Quick Reference
+                </h3>
+                <div class="reference-list">
+                    <div class="reference-item">
+                        <div class="ref-heading">
+                            <span class="ref-tag tag-bact">TR-Bact</span>
+                            <strong data-translate="ref-bact-title">Bacterial Spot</strong>
+                        </div>
+                        <p class="ref-desc" data-translate="ref-bact-desc">Small dark-brown lesions with yellow margins. Highly infectious in high humidity.</p>
+                    </div>
+                    <div class="reference-item">
+                        <div class="ref-heading">
+                            <span class="ref-tag tag-fung">TR-Fung</span>
+                            <strong data-translate="ref-early-title">Early Blight</strong>
+                        </div>
+                        <p class="ref-desc" data-translate="ref-early-desc">Concentric target-like circles (Early) or dark greasy spots (Late) leading to rot.</p>
+                    </div>
+                    <div class="reference-item">
+                        <div class="ref-heading">
+                            <span class="ref-tag tag-vir">TR-Vir</span>
+                            <strong data-translate="ref-yellow-title">Yellow Leaf Curl</strong>
+                        </div>
+                        <p class="ref-desc" data-translate="ref-yellow-desc">Crumpled, curled leaves or yellow mottling patterns. Vector transmission via pests.</p>
+                    </div>
+                    <div class="reference-item">
+                        <div class="ref-heading">
+                            <span class="ref-tag tag-pest">TR-Pest</span>
+                            <strong data-translate="ref-pest-title">Spider Mites / Pests</strong>
+                        </div>
+                        <p class="ref-desc" data-translate="ref-pest-desc">Pale speckles on leaves, webbing under surfaces. Flourishes in hot, dry climates.</p>
+                    </div>
+                    <div class="reference-item">
+                        <div class="ref-heading">
+                            <span class="ref-tag tag-safe">TR-Safe</span>
+                            <strong data-translate="ref-safe-title">Healthy Tomato Leaf</strong>
+                        </div>
+                        <p class="ref-desc" data-translate="ref-safe-desc">Vibrant green, no spots or insect infestation. Standard organic irrigation and maintenance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages">
+        {% for category, message in messages %}
+        <div class="flash-msg flash-{{ category }}">
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Chatbot -->
+    <div class="chatbot-toggle" id="chatbotToggle" title="Chat with TomatoDoc AI">
+        <span class="chatbot-icon">💬</span>
+    </div>
+
+    <div class="chatbot-window" id="chatbotWindow" style="display: none;">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <span class="chatbot-avatar">🍅</span>
+                <div>
+                    <h4 data-translate="chat-title">TomatoDoc AI</h4>
+                    <span class="chatbot-status">Checking...</span>
+                </div>
+            </div>
+            <button class="chatbot-close" id="chatbotClose">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-msg bot-msg">
+                <div class="msg-avatar">🍅</div>
+                <div class="msg-bubble" data-translate="chat-greeting">Hello! I am the TomatoDoc AI Diagnostic Assistant. I provide professional agronomic guidance, treatment recommendations, prevention strategies, and optimal farming practices for tomato crops. How can I assist you with your crop health today?</div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatInput" data-translate="chat-placeholder" placeholder="Ask about tomato diseases..." autocomplete="off">
+            <button id="chatSendBtn" class="chat-send-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=3"></script>
+</body>
+</html>

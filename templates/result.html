@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Disease detection result — see the AI diagnosis, confidence score, and recommended treatments for your tomato leaf.">
+    <title>Diagnosis Result — TomatoDoc</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-icon">🍅</span>
+                <span class="logo-text">TomatoDoc<span class="logo-subtext">DIAGNOSTIC</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link" data-translate="nav-diagnosis">
+                    <span class="nav-icon">🩺</span> Diagnosis Hub
+                </a>
+                <a href="/history" class="nav-link" data-translate="nav-registry">
+                    <span class="nav-icon">📁</span> Scan Registry
+                </a>
+                <a href="#" class="nav-link" id="navChatbotTrigger" data-translate="nav-assistant">
+                    <span class="nav-icon">💬</span> AI Assistant
+                </a>
+            </div>
+            
+            <div class="model-picker-container">
+                <span class="model-picker-label">🤖 Ollama Agent:</span>
+                <select class="model-select" id="modelSelect">
+                    <option value="qwen">qwen (Active)</option>
+                    <option value="gemma4" disabled>gemma4 (Inactive)</option>
+                </select>
+            </div>
+
+            <!-- Language Selector Button -->
+            <div class="language-picker-container" style="margin-left: 12px; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-glass); padding: 6px 12px; border-radius: 50px;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="globe-icon" style="color: var(--text-muted); display: block;">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <select class="language-select" id="languageSelect" onchange="changeGlobalLanguage(this.value)" style="background: transparent; border: none; color: var(--text-primary); font-size: 0.8rem; font-weight: 700; cursor: pointer; outline: none; padding-right: 4px;">
+                    <option value="en" style="background: #080f25; color: var(--text-primary);">EN</option>
+                    <option value="kn" style="background: #080f25; color: var(--text-primary);">KN</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container matching Thyroid Result Hub -->
+    <main class="hub-main-container">
+        <!-- Title Block -->
+        <div class="hub-header-section">
+            <h1 class="hub-title" data-translate="hub-title">Tomato Leaf Diagnostic Hub</h1>
+            <p class="hub-subtitle" data-translate="hub-subtitle">Analyze tomato leaf images and generate real-time local disease classification assessments.</p>
+        </div>
+
+        <!-- Sub-header Metadata Bar -->
+        <div class="result-meta-bar">
+            <span class="meta-filename"><span data-translate="result-metrics-for">Showing classification metrics for:</span> <strong>{{ filename or 'leaf_scan.jpg' }}</strong></span>
+            <a href="/" class="btn-analyze-another" data-translate="result-another-leaf">🔄 Analyze Another Leaf</a>
+        </div>
+
+        <div class="result-grid-layout">
+            
+            <!-- LEFT COLUMN: Explainable AI & Probability Spread -->
+            <div class="result-left-column">
+                
+                <!-- Card 1: XAI Visualizer with Grad-CAM -->
+                <div class="hub-card xai-card">
+                    <div class="card-header">
+                        <span class="card-icon">👁️</span>
+                        <h3>Explainable AI (XAI) Visualizer</h3>
+                    </div>
+                    <div class="xai-images-container">
+                        <div class="xai-image-block">
+                            <span class="image-label">A. RAW LEAF INPUT</span>
+                            <div class="image-wrapper">
+                                <img src="{{ url_for('static', filename=image_path) }}" alt="Raw leaf input">
+                            </div>
+                        </div>
+                        <div class="xai-image-block xai-interactive-block">
+                            <div class="xai-header-control-row">
+                                <span class="image-label">B. GRAD-CAM ACTIVATION MAP</span>
+                                <div class="xai-pill-tabs">
+                                    <button class="xai-tab-pill active" onclick="switchXaiView('blend')">Blend</button>
+                                    <button class="xai-tab-pill" onclick="switchXaiView('heatmap')">Heatmap</button>
+                                    <button class="xai-tab-pill" onclick="switchXaiView('raw')">Raw</button>
+                                </div>
+                            </div>
+                            <div class="image-wrapper grad-cam-interactive-wrapper">
+                                <!-- Base Layer: original raw leaf image -->
+                                <img src="{{ url_for('static', filename=image_path) }}" alt="Raw leaf input" class="xai-layer layer-base">
+                                
+                                <!-- Overlaid dynamic real heat map -->
+                                <img src="{{ url_for('static', filename=gradcam_heatmap_path) }}" alt="Grad-CAM heatmap" class="xai-layer layer-heatmap" id="xaiHeatmapLayer" style="opacity: 0.5; mix-blend-mode: normal;">
+                            </div>
+                            
+                            <div class="xai-controls-panel" id="xaiControlsPanel">
+                                <div class="control-group">
+                                    <label for="xaiOpacity">
+                                        <span>🎚️ Heatmap Opacity</span>
+                                        <span id="xaiOpacityVal">50%</span>
+                                    </label>
+                                    <input type="range" id="xaiOpacity" min="0" max="100" value="50" oninput="updateXaiOpacity(this.value)">
+                                </div>
+                                <div class="control-group">
+                                    <label for="xaiBlendMode">🧪 Blend Layering Mode</label>
+                                    <div class="select-wrapper">
+                                        <select id="xaiBlendMode" onchange="updateXaiBlendMode(this.value)">
+                                            <option value="normal">Normal (Linear Alpha Blend)</option>
+                                            <option value="screen">Screen (Light Highlights)</option>
+                                            <option value="overlay">Overlay (Activation Weights)</option>
+                                            <option value="multiply">Multiply (Shadow Fusion)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="xai-caption">Red/orange zones represent structural locations in margins, veins, and chlorotic spots that heavily influenced the deep neural network's classification.</p>
+                </div>
+
+                <!-- Card 2: Probability Spread -->
+                <div class="hub-card probability-card">
+                    <div class="card-header">
+                        <span class="card-icon">📊</span>
+                        <h3>Classification Probabilities Spread</h3>
+                    </div>
+                    <div class="probability-bars-list">
+                        {% for prob in probabilities %}
+                        <div class="prob-row">
+                            <div class="prob-meta">
+                                <span class="prob-name">{{ prob.name }}</span>
+                                <span class="prob-percent">{{ "%.1f"|format(prob.value) }}%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill {% if prob.value >= 70.0 %}high{% elif prob.value >= 30.0 %}medium{% else %}low{% endif %}"
+                                     style="width: {{ prob.value }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Medical Diagnostic Report -->
+            <div class="result-right-column">
+                
+                <!-- Card 3: AI Medical-Style Diagnostic Report -->
+                <div class="hub-card report-card">
+                    <div class="card-header report-header-row">
+                        <div class="header-title-group">
+                            <span class="card-icon">📄</span>
+                            <h3>Local AI Agricultural Report</h3>
+                        </div>
+                        <button onclick="window.print()" class="btn-print-pdf">Print / PDF</button>
+                    </div>
+
+                    <!-- Dynamic Pathogen Tag assignment -->
+                    {% set pathogen_tag = 'TR-Safe' %}
+                    {% set pathogen_color = 'green' %}
+                    {% if disease == 'Bacterial Spot' %}
+                        {% set pathogen_tag = 'TR-Bact' %}
+                        {% set pathogen_color = 'amber' %}
+                    {% elif disease in ['Early Blight', 'Late Blight', 'Septoria Leaf Spot', 'Leaf Mold', 'Target Spot'] %}
+                        {% set pathogen_tag = 'TR-Fung' %}
+                        {% set pathogen_color = 'red' %}
+                    {% elif disease in ['Yellow Leaf Curl Virus', 'Mosaic Virus'] %}
+                        {% set pathogen_tag = 'TR-Vir' %}
+                        {% set pathogen_color = 'purple' %}
+                    {% elif disease == 'Spider Mites' %}
+                        {% set pathogen_tag = 'TR-Pest' %}
+                        {% set pathogen_color = 'orange' %}
+                    {% endif %}
+
+                    <!-- Warning Banner -->
+                    <div class="report-warning-banner banner-{{ pathogen_color }}">
+                        ⚠️ Diagnostic Class: <strong>{{ disease }} ({{ pathogen_tag }})</strong>.
+                        AI expert analysis recommends immediate targeted agronomic action as detailed below.
+                    </div>
+
+                    <div class="report-document">
+                        <h2 class="report-doc-title" data-translate="result-title">TOMATO LEAF HEALTH DIAGNOSTIC REPORT</h2>
+                        
+                        <!-- Metadata Grid -->
+                        <div class="report-meta-grid">
+                            <div class="meta-item">
+                                <strong data-translate="result-date">Date & Time:</strong>
+                                <span>{{ datetime_now or 'Auto-generated at analysis time' }}</span>
+                            </div>
+                            <div class="meta-item">
+                                <strong data-translate="result-standard">Assessment Standard:</strong>
+                                <span>TomatoDoc Deep CNN v2.0 (2026)</span>
+                            </div>
+                            <div class="meta-item">
+                                <strong data-translate="result-confidence">Classification Confidence:</strong>
+                                <span>{{ confidence }}%</span>
+                            </div>
+                        </div>
+
+                        <!-- 1. Clinical Examination Summary -->
+                        <div class="report-section">
+                            <h4 class="section-title" data-translate="result-findings-title">1. CLINICAL EXAMINATION SUMMARY</h4>
+                            <p class="section-text" id="detectedDisease" data-disease="{{ disease }}">
+                                Automatic deep learning model visual analysis classifies the specimen as suffering from <strong>{{ disease }}</strong>. {{ treatment['description'] }}
+                            </p>
+                        </div>
+
+                        <!-- 2. Agronomic Findings & Direct Treatments -->
+                        <div class="report-section">
+                            <h4 class="section-title" data-translate="result-treatments-title">2. EXPERT AGRONOMIC FINDINGS</h4>
+                            
+                            <div class="agronomic-cards-grid">
+                                <div class="agro-card">
+                                    <strong data-translate="result-chemical">💊 Chemical Action Required</strong>
+                                    <p class="agro-card-sub">Product: {{ treatment['chemical_treatment']['name'] }}</p>
+                                    <p class="agro-card-sub">Dosage: {{ treatment['chemical_treatment']['dosage'] }}</p>
+                                    <p class="agro-card-note">Note: {{ treatment['chemical_treatment']['additional'] }}</p>
+                                </div>
+                                <div class="agro-card">
+                                    <strong data-translate="result-organic">🌿 Organic Methods</strong>
+                                    <ul>
+                                        {% for method in treatment['organic_methods'] %}
+                                        <li>{{ method }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. Real-time Ollama Report Generation -->
+                        <div class="report-section">
+                            <h4 class="section-title" data-translate="result-ai-analysis">3. REAL-TIME AI AGRONOMIST ANALYSIS</h4>
+                            <div class="ai-live-container">
+                                <div class="live-ai-badge">🤖 Live Ollama (qwen)</div>
+                                <div class="ai-live-body" id="aiAnalysisContent">
+                                    <div class="ai-loading">
+                                        <span class="typing-dots"><span>.</span><span>.</span><span>.</span></span>
+                                        Generating comprehensive crop guidance report...
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="live-ai-actions">
+                                <button class="btn-reanalyze" id="aiAnalyzeBtn" data-translate="result-regenerate">
+                                    🔄 Regenerate AI Treatment Strategy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Chatbot -->
+    <div class="chatbot-toggle" id="chatbotToggle" title="Chat with TomatoDoc AI">
+        <span class="chatbot-icon">💬</span>
+    </div>
+
+    <div class="chatbot-window" id="chatbotWindow" style="display: none;">
+        <div class="chatbot-header">
+            <div class="chatbot-header-info">
+                <span class="chatbot-avatar">🍅</span>
+                <div>
+                    <h4 data-translate="chat-title">TomatoDoc AI</h4>
+                    <span class="chatbot-status">Checking...</span>
+                </div>
+            </div>
+            <button class="chatbot-close" id="chatbotClose">✕</button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chat-msg bot-msg">
+                <div class="msg-avatar">🍅</div>
+                <div class="msg-bubble" data-translate="chat-greeting">Hello! I am the TomatoDoc AI Diagnostic Assistant. I provide professional agronomic guidance, treatment recommendations, prevention strategies, and optimal farming practices for tomato crops. How can I assist you with your crop health today?</div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" id="chatInput" data-translate="chat-placeholder" placeholder="Ask about tomato diseases..." autocomplete="off">
+            <button id="chatSendBtn" class="chat-send-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="22" y1="2" x2="11" y2="13"/>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Interactive XAI Scripts -->
+    <script>
+        function updateXaiOpacity(value) {
+            const heatmapLayer = document.getElementById('xaiHeatmapLayer');
+            const opacityValLabel = document.getElementById('xaiOpacityVal');
+            if (heatmapLayer && opacityValLabel) {
+                heatmapLayer.style.opacity = value / 100;
+                opacityValLabel.textContent = value + '%';
+            }
+        }
+
+        function updateXaiBlendMode(mode) {
+            const heatmapLayer = document.getElementById('xaiHeatmapLayer');
+            if (heatmapLayer) {
+                heatmapLayer.style.mixBlendMode = mode;
+            }
+        }
+
+        function switchXaiView(view) {
+            const heatmapLayer = document.getElementById('xaiHeatmapLayer');
+            const controlsPanel = document.getElementById('xaiControlsPanel');
+            const pills = document.querySelectorAll('.xai-tab-pill');
+            
+            // Remove active class from all pills
+            pills.forEach(pill => pill.classList.remove('active'));
+            
+            // Set the active pill based on the selected view
+            const activeIndex = view === 'blend' ? 0 : (view === 'heatmap' ? 1 : 2);
+            if (pills[activeIndex]) {
+                pills[activeIndex].classList.add('active');
+            }
+
+            if (heatmapLayer && controlsPanel) {
+                if (view === 'blend') {
+                    // Restore interactive blend settings
+                    const opacityVal = document.getElementById('xaiOpacity').value;
+                    const blendVal = document.getElementById('xaiBlendMode').value;
+                    heatmapLayer.style.display = 'block';
+                    heatmapLayer.style.opacity = opacityVal / 100;
+                    heatmapLayer.style.mixBlendMode = blendVal;
+                    controlsPanel.style.display = 'flex';
+                } else if (view === 'heatmap') {
+                    // Show pure heatmap
+                    heatmapLayer.style.display = 'block';
+                    heatmapLayer.style.opacity = '1';
+                    heatmapLayer.style.mixBlendMode = 'normal';
+                    controlsPanel.style.display = 'none';
+                } else if (view === 'raw') {
+                    // Hide heatmap layer to show only raw base layer
+                    heatmapLayer.style.display = 'none';
+                    controlsPanel.style.display = 'none';
+                }
+            }
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}?v=3"></script>
+</body>
+</html>
